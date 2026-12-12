@@ -13,6 +13,7 @@ input,select,textarea{width:100%;font-family:inherit;background:var(--bg);color:
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 button{background:var(--acc);color:#14202b;border:0;border-radius:6px;padding:10px 14px;font-weight:700;font-size:.95rem}
 button.s{background:var(--ln);color:var(--ink)}button.sm{padding:6px 10px;font-size:.8rem}
+.sn{display:flex;gap:6px;margin-bottom:10px}.sn button{flex:1;background:var(--card);color:var(--mut);border:1px solid var(--ln);padding:9px 4px}.sn button.on{background:var(--acc);color:#14202b}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0e1822;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:14px 0}nav button.on{color:var(--acc)}
 .fx{padding:9px 0;border-bottom:1px solid var(--ln)}.fx small{color:var(--mut)}
@@ -22,13 +23,20 @@ nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:14px 
 </style></head><body><main>
 <h1>Értékkereső</h1>
 <section id="t-ma">
- <div class="c"><h2>Napi meccsek</h2>
+<div class="sn"><button data-s="list" class="on">Meccsek</button><button data-s="top">Napi top</button><button data-s="one">Egyedi elemzés</button></div>
+<div id="m-list"><div class="c"><h2>Napi meccsek</h2>
   <div class="g2"><div><label>Dátum</label><input type="date" id="dt"></div><div><label>Keresés</label><input id="q" placeholder="csapat / liga"></div></div>
   <p><button id="load">Meccsek frissítése</button> <span class="note" id="ls"></span></p>
-  <details style="margin:8px 0"><summary class="note" style="cursor:pointer">Saját meccslista hozzáadása (pl. NB I)</summary><p class="note">Soronként egy meccs: <b>Liga;Hazai;Vendég</b>, vagy <b>Hazai;Vendég</b>, vagy <b>Hazai - Vendég</b> (a két utóbbinál a lenti Liga mezőt használja). A csapatadatot a Csapattárból veszi, ami hiányzik, azt az export kéri.</p><label>Liga (ha a sorban nincs)</label><input id="ml" placeholder="pl. NB I"><textarea id="mt" rows="5" placeholder="Ferencváros - Paks"></textarea><p><button class="sm" id="mad">Hozzáadás a listához</button></p></details>
+  <details style="margin:8px 0"><summary class="note" style="cursor:pointer">Odds beolvasása képről vagy szövegből (Tippmix Pro)</summary>
+<p class="note">Fotózd le vagy képernyőfotózd a Tippmix Pro meccslistáját (1 / X / 2 oddsokkal), vagy másold be a szöveget. Az app felismeri a meccseket és az oddsokat, te az előnézetben jóváhagyod. A felismerés hibázhat: mindig ellenőrizd. A képfelismerő modul első használatkor letöltődik (internet kell).</p>
+<input type="file" id="ocf" accept="image/*"><p class="note" id="ocs"></p>
+<textarea id="oct" rows="6" placeholder="Ferencváros - Paks 1.85 3.40 4.20"></textarea>
+<p><button class="sm" id="ocp">Felismerés</button></p><div id="ocv"></div></details>
+<details style="margin:8px 0"><summary class="note" style="cursor:pointer">Saját meccslista hozzáadása (pl. NB I)</summary><p class="note">Soronként egy meccs: <b>Liga;Hazai;Vendég</b>, vagy <b>Hazai;Vendég</b>, vagy <b>Hazai - Vendég</b> (a két utóbbinál a lenti Liga mezőt használja). A csapatadatot a Csapattárból veszi, ami hiányzik, azt az export kéri.</p><label>Liga (ha a sorban nincs)</label><input id="ml" placeholder="pl. NB I"><textarea id="mt" rows="5" placeholder="Ferencváros - Paks"></textarea><p><button class="sm" id="mad">Hozzáadás a listához</button></p></details>
   <p><button class="sm s" id="exm">Hiányzó adatok exportálása</button></p><div id="exo"></div>
   <p><button class="sm s" id="lgb">Ligák szűrése</button> <span class="note" id="lgn"></span></p><div id="lgl" class="hide"></div><p class="note">Írd be a Tippmix Pro oddsait (1 / X / 2) a meccsek mellé, aztán elemezz. Ha legalább egy meccsnél megadtál oddsot, a Napi szűrő csak azokat elemzi.</p><div id="fl"></div></div>
- <div class="c"><h2>Modell (Poisson)</h2><p class="note" id="mn">Add meg a csapatok átlagait, vagy válassz meccset a listából.</p>
+ </div>
+<div id="m-one" class="hide"><div class="c"><h2>Modell (Poisson)</h2><p class="note" id="mn">Add meg a csapatok átlagait, vagy válassz meccset a listából.</p>
   <div class="g2"><div><label>Hazai csapat (Csapattár)</label><select id="th"></select></div><div><label>Vendég csapat (Csapattár)</label><select id="tv"></select></div></div>
   <p><button class="s sm" id="tfill">Kitöltés a Csapattárból</button></p>
   <label>Meccs neve</label><input id="mname" placeholder="Hazai – Vendég">
@@ -38,9 +46,9 @@ nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:14px 
   <label>Tippmix Pro odds: 1 / X / 2</label>
   <div class="g"><input id="o1" type="number" step="0.01" inputmode="decimal"><input id="ox" type="number" step="0.01" inputmode="decimal"><input id="o2" type="number" step="0.01" inputmode="decimal"></div>
   <p><button id="calc">Számolás</button> <button class="s" id="addm">Hozzáadás a napi szűrőhöz</button></p></div>
- <div class="c"><h2>Napi szűrő</h2><p class="note">Az összes (kiválasztott ligájú) meccset kiszámolja és pontozza (adatminőség, idényállás, modell, liga), majd a legjobb N-et mutatja (Beállítások: Napi top), plusz azokat, amelyeknél oddsot adtál meg. Ha a meccslistában már megadtad az oddsokat, a Top értékek azonnal kiemeli a legjobb 3 fogadást; az oddsokat itt is módosíthatod.</p><button id="scan">Napi top elemzése</button> <span class="note" id="ss"></span></div>
- <div id="top"></div><div id="sc"></div>
- <div id="res"></div>
+ <div id="res"></div></div>
+<div id="m-top" class="hide"><div class="c"><h2>Napi szűrő</h2><p class="note">Az összes (kiválasztott ligájú) meccset kiszámolja és pontozza (adatminőség, idényállás, modell, liga), majd a legjobb N-et mutatja (Beállítások: Napi top), plusz azokat, amelyeknél oddsot adtál meg. Ha a meccslistában már megadtad az oddsokat, a Top értékek azonnal kiemeli a legjobb 3 fogadást; az oddsokat itt is módosíthatod.</p><button id="scan">Napi top elemzése</button> <span class="note" id="ss"></span></div>
+ <div id="top"></div><div id="sc"></div></div>
 </section>
 <section id="t-nap" class="hide"><div class="c" id="st"></div><div id="lg"></div></section>
 <section id="t-cs" class="hide">
@@ -72,22 +80,23 @@ nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:14px 
  <div><label>Kalibráció (0 ki, 1 be)</label><input id="cal" type="number" min="0" max="1"></div>
  <div><label>Min. tét (Ft)</label><input id="ms" type="number"></div><div><label>Napi top (db)</label><input id="tn" type="number"></div>
  <div><label>Gyanús előny küszöb (%)</label><input id="mw" type="number"></div>
- <div><label>Min. tét alatt: 0 marad, 1 emel</label><input id="mm" type="number" min="0" max="1"></div></div>
+ <div><label>Min. tét alatt: 0 marad, 1 emel</label><input id="mm" type="number" min="0" max="1"></div>
+ <div><label>Top értékek (db)</label><input id="tz" type="number"></div></div>
  <label>football-data.org kulcs (csak ezen az eszközön tárolódik)</label><input id="fk" type="password">
  <label>football-data proxy URL (Cloudflare Worker címe)</label><input id="px" placeholder="https://valami.workers.dev">
- <p><button id="sv">Mentés</button> <button class="s" id="ex">Napló exportálása</button></p>
+ <p><button id="sv">Mentés</button> <button class="s" id="ex">Adatok exportálása</button> <button class="s" id="im">Adatok importálása</button><input type="file" id="imf" accept=".json,application/json" class="hide"></p>
  <p class="note">A football-data.org ingyenes csomagja az aktuális idényt adja a 12 fő ligára (kb. PL, Bundesliga, Serie A, La Liga, Ligue 1, Eredivisie, Primeira Liga, Championship, Brasileirão, BL). A többi ligához a Csapatok fülön tárolt adatot használja. Min. tét alatt: 0 = a számolt tét marad, és csak statisztikának naplózható; 1 = a tét a minimumra emelkedik.</p></div></section>
 </main>
 <nav><button data-t="ma" class="on">Ma</button><button data-t="nap">Napló</button><button data-t="cs">Csapatok</button><button data-t="meg">Megfigyelés</button><button data-t="be">Beállítások</button></nav>
 <script>
-const $=s=>document.querySelector(s),L=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let S=Object.assign({bk:10000,kf:15,mx:2,me:5,fk:'',px:'',rh:-0.1,fw:10,cal:0,ms:100,tn:10,mw:30,mm:0},L('s',{})),LOG=L('log',[]),FX=[],cur=null;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),$=s=>document.querySelector(s),L=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S=Object.assign({bk:10000,kf:15,mx:2,me:5,fk:'',px:'',rh:-0.1,fw:10,cal:0,ms:100,tn:10,mw:30,mm:0,tz:10},L('s',{})),LOG=L('log',[]),FX=[],cur=null;
 const ft=n=>Math.round(n).toLocaleString('hu-HU')+' Ft',pc=x=>(x*100).toFixed(1)+'%';
-function fill(){for(const k of ['bk','kf','mx','me','fk','px','rh','fw','cal','ms','tn','mw','mm'])$('#'+k).value=S[k]}fill();
-$('#dt').value=new Date().toISOString().slice(0,10);
+function fill(){for(const k of ['bk','kf','mx','me','fk','px','rh','fw','cal','ms','tn','mw','mm','tz'])$('#'+k).value=S[k]}fill();
+const today=()=>new Date().toLocaleDateString('sv-SE');let LD=today();$('#dt').value=LD;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!=LD){LD=today();$('#dt').value=LD;loadCache()}});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));for(const t of ['ma','nap','cs','meg','be'])$('#t-'+t).classList.toggle('hide',t!=b.dataset.t);if(b.dataset.t=='nap')renderLog();if(b.dataset.t=='meg')renderObs();if(b.dataset.t=='cs')renderTeams()});
-$('#sv').onclick=()=>{for(const k of ['bk','kf','mx','me','rh','fw','cal','ms','tn','mw','mm'])S[k]=+$('#'+k).value;S.fk=$('#fk').value.trim();S.px=$('#px').value.trim().replace(/\/$/,'');W('s',S);alert('Mentve')};
-$('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({fogadasok:LOG,megfigyeles:OBS},null,1)],{type:'application/json'}));a.download='naplo.json';a.click()};
+$('#sv').onclick=()=>{for(const k of ['bk','kf','mx','me','rh','fw','cal','ms','tn','mw','mm','tz'])S[k]=+$('#'+k).value;S.fk=$('#fk').value.trim();S.px=$('#px').value.trim().replace(/\/$/,'');W('s',S);alert('Mentve')};
+$('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({verzio:2,fogadasok:LOG,megfigyeles:OBS,csapatok:TM},null,1)],{type:'application/json'}));a.download='ertekkereso-adatok.json';a.click()};
 const bank=()=>S.bk+LOG.reduce((s,b)=>b.virt?s:s+(b.r=='w'?b.stake*(b.odds-1):b.r=='l'?-b.stake:0),0);
 const nm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(fc|cf|afc|sc|ac|as|ss|us|rc|fsv|tsg|vfl|vfb|sv|ud|cd|club|calcio)\b/g,'').replace(/[^a-z0-9]/g,''),
 same=(a,b)=>{a=nm(a);b=nm(b);return a.length>=4&&b.length>=4&&(a.includes(b)||b.includes(a))},
@@ -98,13 +107,16 @@ $('#load').onclick=async()=>{if(!S.fk)return $('#ls').textContent='Add meg a foo
 const d2=new Date(new Date(d).getTime()+864e5).toISOString().slice(0,10);
 await Promise.all([S.fk&&fd(`matches?dateFrom=${d}&dateTo=${d2}`).then(j=>{j.matches.filter(m=>new Date(m.utcDate).toLocaleDateString('sv-SE')==d).forEach(m=>FX.push({key:'fd'+m.id,src:'fd',home:m.homeTeam.name,away:m.awayTeam.name,hid:m.homeTeam.id,aid:m.awayTeam.id,lg:m.competition.name,cc:m.area?.name||'',code:m.competition.code}))}).catch(e=>(bad.fd=1,msg.push('football-data: '+e.message)))]);
 old.forEach(f=>{if((bad[f.src]||f.src=='tm')&&!FX.some(x=>x.key==f.key))FX.push(f)});const fail=msg.length&&!FX.length;if(fail)FX=old;else{CACHE[d]={t:Date.now(),fx:FX};Object.keys(CACHE).sort().slice(0,-3).forEach(k=>delete CACHE[k]);W('fx',CACHE)}
-$('#ls').textContent=(fail?'Hiba, a korábbi lista marad: ':FX.length+' meccs · frissítve '+tm(Date.now())+(msg.length?' · Hiba: ':''))+msg.join('; ');showFx();drawLg()};
+$('#ls').textContent=(fail?'Hiba, a korábbi lista marad: ':(FX.length?FX.length+' meccs':'0 meccs '+d+' napra a football-data lefedett ligáiban (lehet, hogy aznap nincs ilyen mérkőzés, vagy ellenőrizd a dátumot)')+' · frissítve '+tm(Date.now())+(msg.length?' · Hiba: ':''))+msg.join('; ');showFx();drawLg()};
 const tm=t=>new Date(t).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
 function loadCache(){const c=CACHE[$('#dt').value];FX=c?c.fx:[];$('#ls').textContent=c?`${FX.length} meccs · utoljára frissítve ${tm(c.t)}`:'';showFx();drawLg()}
 $('#dt').onchange=loadCache;
 $('#q').oninput=showFx;
 function setOd(key,k,v){const o=ODDS[key]||[0,0,0];o[k]=+v;ODDS[key]=o;W('odds',ODDS)}
-function showFx(){const q=$('#q').value.toLowerCase();$('#fl').innerHTML=FX.filter(vis).filter(f=>(f.home+f.away+f.lg).toLowerCase().includes(q)).slice(0,60).map(f=>{const both=0,o=ODDS[f.key]||[0,0,0];return`<div class="fx"><b>${f.home} – ${f.away}</b><br><small>${f.cc}: ${f.lg} · ${f.src=='fd'?'football-data':'saját lista'}${both?' + 2. forrás':''}</small><div class="g" style="margin:6px 0">${['1','X','2'].map((l,k)=>`<input type="number" step="0.01" inputmode="decimal" placeholder="${l}" value="${o[k]>1?o[k]:''}" oninput="setOd('${f.key}',${k},this.value)">`).join('')}</div><button class="sm s" onclick="pick('${f.key}')">Elemzés</button></div>`}).join('')}
+let OP=new Set();
+function togD(el){el.open?OP.add(el.dataset.k):OP.delete(el.dataset.k)}
+function showFx(){const q=$('#q').value.toLowerCase(),G={};FX.filter(vis).filter(f=>(f.home+f.away+f.lg).toLowerCase().includes(q)).forEach(f=>{const k=(f.cc?f.cc+': ':'')+f.lg;(G[k]=G[k]||[]).push(f)});
+$('#fl').innerHTML=Object.keys(G).sort().map(k=>{const a=G[k],on=a.filter(f=>(ODDS[f.key]||[]).some(o=>o>1)).length,id=nm(k)||'x';return`<details data-k="${id}" ${OP.has(id)||q?'open':''} ontoggle="togD(this)"><summary style="cursor:pointer;padding:8px 0"><b>${esc(k)}</b> <span class="note">· ${a.length} meccs${on?' · oddsos: '+on:''}</span></summary>`+a.map(f=>{const o=ODDS[f.key]||[0,0,0];return`<div class="fx"><b>${esc(f.home)} – ${esc(f.away)}</b><br><small>${f.src=='fd'?'football-data':'saját lista'}</small><div class="g" style="margin:6px 0">${['1','X','2'].map((l,k2)=>`<input type="number" step="0.01" inputmode="decimal" placeholder="${l}" value="${o[k2]>1?o[k2]:''}" oninput="setOd('${f.key}',${k2},this.value)">`).join('')}</div><button class="sm s" onclick="pick('${f.key}')">Elemzés</button></div>`}).join('')+`</details>`}).join('')||'<p class="note">Nincs megjeleníthető meccs.</p>'}
 async function fdStats(f){if(!STD[f.code])STD[f.code]=(await fd(`competitions/${f.code}/standings`)).standings;const row=(t,id)=>STD[f.code].filter(s=>s.type==t).flatMap(s=>s.table).find(x=>x.team.id==id),ok=x=>x&&x.playedGames>=3,hh=row('HOME',f.hid),aw=row('AWAY',f.aid),th=row('TOTAL',f.hid),ta=row('TOTAL',f.aid),fm={fh:th?.form||'',fa:ta?.form||''};
 if(ok(hh)&&ok(aw))return{v:[hh.goalsFor/hh.playedGames,hh.goalsAgainst/hh.playedGames,aw.goalsFor/aw.playedGames,aw.goalsAgainst/aw.playedGames],...fm,meta:{split:1,pl:Math.min(th?.playedGames||hh.playedGames*2,ta?.playedGames||aw.playedGames*2)}};
 if(ok(th)&&ok(ta)){const g=(x,k)=>x[k]/x.playedGames;return{v:[g(th,'goalsFor')*1.1,g(th,'goalsAgainst')*0.9,g(ta,'goalsFor')*0.9,g(ta,'goalsAgainst')*1.1],...fm,meta:{split:0,pl:Math.min(th.playedGames,ta.playedGames)},note:'football-data (összesített átlagból becsülve, otthon/idegenben bontás nélkül)'}}
@@ -115,7 +127,7 @@ async function getStats(f){const used=[],err=[];let s=null;
 if(f.src=='fd'&&S.fk)try{s=await fdStats(f);used.push(s.note||'football-data (aktuális idény)')}catch(e){err.push('football-data: '+e.message)}
 if(!s){const t=tmStats(f);if(t){s=t;used.push('Csapattár')}}
 return{v:s?s.v:null,fh:s?s.fh:'',fa:s?s.fa:'',used,err,meta:s?s.meta:null}}
-async function pick(key){const f=FX.find(x=>x.key==key);$('#mn').textContent='Statisztikák letöltése…';const s=await getStats(f);$('#mname').value=f.home+' – '+f.away;
+async function pick(key){const f=FX.find(x=>x.key==key);sub('one');$('#mn').textContent='Statisztikák letöltése…';const s=await getStats(f);$('#mname').value=f.home+' – '+f.away;
 if(!s.v){$('#mn').textContent='Nem sikerült adatot szerezni ('+s.err.join('; ')+'). Add meg kézzel az átlagokat.';return}
 ['hf','ha','af','aa'].forEach((id,i)=>$('#'+id).value=s.v[i].toFixed(2));$('#fh').value=(s.fh||'').replace(/[^A-Za-z]/g,'').slice(-5);$('#fa').value=(s.fa||'').replace(/[^A-Za-z]/g,'').slice(-5);
 $('#mn').textContent='Forrás: '+s.used.join(' + ')+(s.used.length>1?' (átlagolva)':'')+(s.err.length?' · Hiba: '+s.err.join('; '):'')+'. Ellenőrizd az átlagokat és a formát (W/D/L), majd add meg az oddsokat.';const od=ODDS[key]||[0,0,0];$('#o1').value=od[0]>1?od[0]:'';$('#ox').value=od[1]>1?od[1]:'';$('#o2').value=od[2]>1?od[2]:'';if(od.every(x=>x>1)){$('#calc').click();$('#res').scrollIntoView()}else $('#mname').scrollIntoView()}
@@ -158,13 +170,13 @@ $('#scan').onclick=async()=>{if(!FX.length&&!MAN.length)return $('#ss').textCont
 for(let n=0;n<all.length;n++){const f=all[n];$('#ss').textContent=`Elemzés ${n+1}/${all.length}…`;
 try{const s=await getStats(f);if(!s.v){skip++;noteMiss(f);continue}const c=compute(...s.v,s.fh,s.fa),od=(ODDS[f.key]||[0,0,0]).slice();cand.push({m:f.home+' – '+f.away,lg:f.lg,c,q:s.used.length,key:f.key,od,sc:score(f,s,c),pin:od.some(o=>o>1)})}catch(e){skip++;noteMiss(f)}}
 const by=(a,b)=>b.sc.t-a.sc.t,pins=cand.filter(x=>x.pin).sort(by),oth=cand.filter(x=>!x.pin).sort(by),N=S.tn||10;HID=oth.slice(N);SC=MAN.concat(pins,oth.slice(0,N));SC.forEach(s=>!s.man&&rec(s.m,s.c.pr,$('#dt').value,s.lg));
-$('#ss').textContent=`${SC.length} meccs a listában (${cand.length} elemezve)`+(skip?`, ${skip} kimaradt (nincs adat): használd a Hiányzó adatok exportálása gombot`:'');renderSC()};
+$('#ss').textContent=`${SC.length} meccs a listában (${cand.length} elemezve)`+(skip?`, ${skip} kimaradt (nincs adat): használd a Hiányzó adatok exportálása gombot`:'');renderSC();sub('top')};
 function showRest(){HID.forEach(s=>rec(s.m,s.c.pr,$('#dt').value,s.lg));SC=SC.concat(HID);HID=[];renderSC()}
 function renderSC(){$('#sc').innerHTML=SC.map((s,i)=>`<div class="c"><b>${s.m}</b>${s.man?` <button class="sm s" onclick="delMan(${s.id})">Törlés</button>`:''}<br><small class="note">${s.lg} · várható gól ${s.c.lh.toFixed(2)}–${s.c.la.toFixed(2)} · ${s.man?'kézi adatok':s.q+' forrás'}</small>${s.sc?`<br><small class="note">Pontszám <b>${s.sc.t}</b>/100 · ${s.sc.pl} lejátszott meccs${s.sc.d.length?' · '+s.sc.d.join(', '):''}</small>`:''}<div class="g" style="margin-top:6px">`+s.c.p.map((q,k)=>`<div><small class="note">${['1','X','2'][k]}: ${pc(q)}<br>igazságos ${(1/q).toFixed(2)}<br>érték ha ≥ ${((1+S.me/100)/q).toFixed(2)}</small><input type="number" step="0.01" inputmode="decimal" placeholder="odds" value="${s.od[k]>1?s.od[k]:''}" oninput="updTop(${i},${k},this.value)"></div>`).join('')+`</div></div>`).join('')+(HID.length?`<p><button class="s" onclick="showRest()">Mutasd a többit (${HID.length})</button></p>`:'');updTop()}
-$('#addm').onclick=()=>{const v=id=>+$('#'+id).value;const[hf,ha,af,aa]=['hf','ha','af','aa'].map(v);if(![hf,ha,af,aa].every(x=>x>0))return alert('Add meg a négy gólátlagot.');const m={id:Date.now(),d:$('#dt').value,m:$('#mname').value||'Kézi meccs',lg:CURLG||'Kézi felvitel',c:compute(hf,ha,af,aa,$('#fh').value,$('#fa').value),q:9,man:1,od:[v('o1'),v('ox'),v('o2')]};MAN.push(m);rec(m.m,m.c.pr,m.d,m.lg);CURLG='';W('man',MAN);SC=MAN.concat(SC.filter(s=>!s.man));renderSC();$('#ss').textContent='Kézi meccs hozzáadva';$('#top').scrollIntoView()};
+$('#addm').onclick=()=>{const v=id=>+$('#'+id).value;const[hf,ha,af,aa]=['hf','ha','af','aa'].map(v);if(![hf,ha,af,aa].every(x=>x>0))return alert('Add meg a négy gólátlagot.');const m={id:Date.now(),d:$('#dt').value,m:$('#mname').value||'Kézi meccs',lg:CURLG||'Kézi felvitel',c:compute(hf,ha,af,aa,$('#fh').value,$('#fa').value),q:9,man:1,od:[v('o1'),v('ox'),v('o2')]};MAN.push(m);rec(m.m,m.c.pr,m.d,m.lg);CURLG='';W('man',MAN);SC=MAN.concat(SC.filter(s=>!s.man));renderSC();$('#ss').textContent='Kézi meccs hozzáadva';sub('top');$('#top').scrollIntoView()};
 function delMan(id){MAN=MAN.filter(m=>m.id!=id);W('man',MAN);SC=SC.filter(s=>s.id!=id);renderSC()}
 function updTop(i,k,v){if(i!=null){SC[i].od[k]=+v;if(SC[i].man)W('man',MAN);if(SC[i].key){ODDS[SC[i].key]=SC[i].od;W('odds',ODDS)}}const L=[],Q=[];SC.forEach((s,i)=>rowsFor(s.c.p,s.od).forEach((r,k)=>{if(r.val){if(r.sus&&!CK[sk(i,k)])Q.push({i,k,r});else L.push({i,k,r})}}));L.sort((a,b)=>b.r.e-a.r.e);
-const ent=SC.some(s=>s.od.some(o=>o>1));$('#top').innerHTML=`<div class="c"><h2>Top értékek</h2>`+(L.length?L.slice(0,3).map(x=>`<div class="o"><div><b>${SC[x.i].m}</b><br><small class="note">${x.r.n} · odds ${x.r.o} · modell ${pc(x.r.p)}</small></div><div style="text-align:right"><span class="v">+${(x.r.e*100).toFixed(1)}%</span><br><b>${ft(x.r.st)}</b>${lf(x.r)} <button class="sm" onclick="logSc(${x.i},${x.k})">Naplózás</button></div></div>`).join(''):`<p class="note">${ent?(Q.length?'Nincs megerősített értékes fogadás, lásd lent az ellenőrzésre váróakat.':'Ma nincs értékes fogadás. Ez nem hiba, hanem a stratégia része.'):'Írd be a Tippmix Pro oddsait a meccsek alá.'}</p>`)+`</div>`+(Q.length?`<div class="c" style="border-color:var(--bad)"><h2>Ellenőrzésre vár</h2>`+Q.map(x=>`<div class="o"><div><b>${SC[x.i].m}</b><br><small class="note">${x.r.n} · odds ${x.r.o} · modell ${pc(x.r.p)}</small></div><div style="text-align:right">${susH(x.r,sk(x.i,x.k))}</div></div>`).join('')+`</div>`:'')}
+const ent=SC.some(s=>s.od.some(o=>o>1));$('#top').innerHTML=`<div class="c"><h2>Top értékek</h2>`+(L.length?L.slice(0,S.tz||10).map(x=>`<div class="o"><div><b>${SC[x.i].m}</b><br><small class="note">${x.r.n} · odds ${x.r.o} · modell ${pc(x.r.p)}</small></div><div style="text-align:right"><span class="v">+${(x.r.e*100).toFixed(1)}%</span><br><b>${ft(x.r.st)}</b>${lf(x.r)} <button class="sm" onclick="logSc(${x.i},${x.k})">Naplózás</button></div></div>`).join(''):`<p class="note">${ent?(Q.length?'Nincs megerősített értékes fogadás, lásd lent az ellenőrzésre váróakat.':'Ma nincs értékes fogadás. Ez nem hiba, hanem a stratégia része.'):'Írd be a Tippmix Pro oddsait a meccsek alá.'}</p>`)+`</div>`+(Q.length?`<div class="c" style="border-color:var(--bad)"><h2>Ellenőrzésre vár</h2>`+Q.map(x=>`<div class="o"><div><b>${SC[x.i].m}</b><br><small class="note">${x.r.n} · odds ${x.r.o} · modell ${pc(x.r.p)}</small></div><div style="text-align:right">${susH(x.r,sk(x.i,x.k))}</div></div>`).join('')+`</div>`:'')}
 function logSc(i,k){const r=rowsFor(SC[i].c.p,SC[i].od)[k];if(r.sus&&!CK[sk(i,k)])return;LOG.push({id:Date.now(),d:$('#dt').value,m:SC[i].m,pick:r.n,odds:r.o,p:r.p,stake:Math.round(r.st),raw:Math.round(r.raw),virt:r.virt?1:0,r:null});W('log',LOG);alert('Naplózva')}
 function logIt(i){const r=cur.rows[i];if(r.sus&&!CK[ky(i)])return;LOG.push({id:Date.now(),d:$('#dt').value,m:cur.m,pick:r.n,odds:r.o,p:r.p,stake:Math.round(r.st),raw:Math.round(r.raw),virt:r.virt?1:0,r:null});W('log',LOG);alert('Naplózva')}
 function setR(id,r){LOG.find(b=>b.id==id).r=r;W('log',LOG);renderLog()}
@@ -188,8 +200,7 @@ $('#ob').innerHTML=s}
 function renderLog(){const done=LOG.filter(b=>b.r=='w'||b.r=='l'),tot=done.reduce((s,b)=>s+b.stake,0),pr=done.reduce((s,b)=>s+(b.r=='w'?b.stake*(b.odds-1):-b.stake),0),w=done.filter(b=>b.r=='w').length;
 $('#st').innerHTML=`<h2>Összesítő</h2><p>Tőke: <b>${ft(bank())}</b></p><p>Lezárt fogadás: ${done.length} · Profit: <b class="${pr>=0?'v':''}">${ft(pr)}</b> · ROI: ${tot?(pr/tot*100).toFixed(1)+'%':'–'}</p><p>Találati arány: ${done.length?pc(w/done.length):'–'} · A modell átlagos becslése: ${done.length?pc(done.reduce((s,b)=>s+b.p,0)/done.length):'–'}</p><p class="note">Ha a két arány hosszú távon eltér, a modell nincs kalibrálva. Néhány tucat fogadásból még nem lehet következtetni.</p>`;
 calib(done);$('#lg').innerHTML=LOG.slice().reverse().map(b=>`<div class="c"><b>${b.m}</b><br><small class="note">${b.d} · ${b.pick} · odds ${b.odds} · tét ${ft(b.stake)}${b.raw&&b.raw<b.stake?' (számolt '+ft(b.raw)+')':''}${b.virt?' · csak statisztika':''} · modell ${pc(b.p)}</small><p>${b.r?`<b class="${b.r=='w'?'v':''}">${b.r=='w'?'Nyert':b.r=='l'?'Vesztett':'Érvénytelen'}</b> `:`<button class="sm" onclick="setR(${b.id},'w')">Nyert</button> <button class="sm s" onclick="setR(${b.id},'l')">Vesztett</button> <button class="sm s" onclick="setR(${b.id},'v')">Érvénytelen</button> `}<button class="sm s" onclick="delB(${b.id})">Törlés</button></p></div>`).join('')||'<p class="note">Még nincs naplózott fogadás.</p>'}
-loadCache();const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const tAvg=t=>t.hg>0&&t.ag>0?{hf:t.hf/t.hg,ha:t.ha/t.hg,af:t.af/t.ag,aa:t.aa/t.ag}:null;
+loadCache();const tAvg=t=>t.hg>0&&t.ag>0?{hf:t.hf/t.hg,ha:t.ha/t.hg,af:t.af/t.ag,aa:t.aa/t.ag}:null;
 const TI=['ch','chf','cha','ca','caf','caa'];
 function prevT(){const v=TI.map(i=>+$('#'+i).value),t={hg:v[0],hf:v[1],ha:v[2],ag:v[3],af:v[4],aa:v[5]},a=tAvg(t);$('#cp').textContent=a?`Átlagok: otthon lőtt ${a.hf.toFixed(2)} / kapott ${a.ha.toFixed(2)} · idegenben lőtt ${a.af.toFixed(2)} / kapott ${a.aa.toFixed(2)}`+(t.hg<3||t.ag<3?' · kevés meccs, az átlag zajos':''):''}
 TI.forEach(i=>$('#'+i).oninput=prevT);
@@ -222,6 +233,23 @@ $('#exm').onclick=async()=>{const ks=Object.keys(MISS);if(!ks.length)return $('#
 let t=`Hiányzó csapatadatok (${$('#dt').value})\nCsapatonként kell: otthoni és idegenbeli mérleg (meccs;lőtt;kapott), opcionálisan forma (utolsó 5, W/D/L).\nVisszaadandó formátum, soronként egy csapat: Név;otthon meccs;lőtt;kapott;idegenben meccs;lőtt;kapott;forma\n`;
 ks.forEach(l=>{const m=MISS[l];t+=`\n${l}\nCsapatok: ${[...m.t].join('; ')||'(mind megvan, csak a meccs nem elemezhető)'}\nMeccsek: ${m.m.join('; ')}\n`});
 $('#exo').innerHTML=`<textarea id="exa" rows="9" readonly></textarea>`;$('#exa').value=t;$('#exa').select();let ok=0;try{await navigator.clipboard.writeText(t);ok=1}catch(e){}$('#ls').textContent=ok?'Kimásolva a vágólapra: küldd el nekem.':'Jelöld ki és másold ki a lenti szöveget, majd küldd el nekem.'};
+function sub(n){['list','top','one'].forEach(x=>$('#m-'+x).classList.toggle('hide',x!=n));document.querySelectorAll('.sn button').forEach(b=>b.classList.toggle('on',b.dataset.s==n))}
+document.querySelectorAll('.sn button').forEach(b=>b.onclick=()=>sub(b.dataset.s));
+const cl=s=>String(s==null?'':s).replace(/[<>&"]/g,'');
+$('#im').onclick=()=>$('#imf').click();
+$('#imf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text()),lg=Array.isArray(j)?j:(j.fogadasok||[]),ob=j.megfigyeles||[],tm=j.csapatok||{};let a=0,b=0,c=0;
+lg.forEach(x=>{if(x&&x.id&&typeof x.stake=='number'&&typeof x.odds=='number'&&typeof x.p=='number'&&!LOG.some(y=>y.id==x.id)){LOG.push({...x,m:cl(x.m),pick:cl(x.pick),d:cl(x.d)});a++}});
+ob.forEach(x=>{if(!x||!x.id||!Array.isArray(x.p)||x.p.length!=3)return;const o=OBS.find(y=>y.id==x.id);if(!o){OBS.push({...x,m:cl(x.m),lg:cl(x.lg),d:cl(x.d)});b++}else if(o.r==null&&x.r!=null){o.r=x.r;b++}});
+Object.keys(tm).forEach(k=>{const t=tm[k];if(!TM[k]&&t&&typeof t.hg=='number'&&typeof t.ag=='number'&&typeof t.hf=='number'&&typeof t.ha=='number'&&typeof t.af=='number'&&typeof t.aa=='number'){TM[k]={...t,n:cl(t.n),l:cl(t.l),fm:cl(t.fm)};c++}});
+W('log',LOG);W('obs',OBS);W('tm',TM);fillSel();alert(`Importálva: ${a} fogadás, ${b} megfigyelés, ${c} csapat (a már meglévőket nem írtam felül).`)}catch(err){alert('Hibás fájl: '+err.message)}e.target.value=''};
+function parseOdds(txt){const out=[];let pn=[];for(const raw of txt.split(/\r?\n/)){const line=raw.trim();if(!line)continue;const nums=(line.replace(/,/g,'.').match(/\b\d{1,2}\.\d{1,2}\b/g)||[]).map(Number).filter(x=>x>=1.01&&x<=99),name=line.replace(/\d{1,2}[.,]\d{1,2}/g,' ').replace(/[|]/g,' ').replace(/\s+/g,' ').trim();
+if(nums.length>=3){let n=name.length>=5?name:(pn.length==2&&!/[-–—]/.test(pn[0]+pn[1])?pn.join(' - '):(pn[pn.length-1]||''));out.push({name:n,o:nums.slice(0,3)});pn=[]}else if(name.length>=3&&!nums.length){pn.push(name);pn=pn.slice(-2)}}return out}
+function cands(){const c=FX.map(f=>({key:f.key,home:f.home,away:f.away}));MAN.forEach(m=>{const p=m.m.split(' – ');if(p.length==2)c.push({man:m,home:p[0],away:p[1]})});return c}
+let OCR=[];
+$('#ocp').onclick=()=>{const cs=cands();OCR=parseOdds($('#oct').value).map(r=>{const p=r.name.split(/\s+[-–—]\s+/);let m=null;if(p.length==2)m=cs.find(c=>same(c.home,p[0])&&same(c.away,p[1]));const s=r.o.reduce((a,x)=>a+1/x,0);return{...r,m,ok:!!m&&s>=1&&s<=1.35,s}});
+$('#ocv').innerHTML=OCR.length?OCR.map(r=>`<div class="o"><div><b>${esc(r.name||'(nincs név)')}</b><br><small class="note">${r.m?'→ '+esc(r.m.home)+' – '+esc(r.m.away):'nem találtam a listában'}${r.m&&!r.ok?' · nem 1X2 oddsnak tűnik':''}</small></div><div style="text-align:right">${r.o.join(' / ')}</div></div>`).join('')+(OCR.some(r=>r.ok)?`<p><button onclick="applyOcr()">Alkalmazás (${OCR.filter(r=>r.ok).length})</button></p>`:'<p class="note">Nincs alkalmazható sor.</p>'):'<p class="note">Nem találtam sort három oddsszal. Javítsd a szöveget, vagy írd be kézzel.</p>'};
+function applyOcr(){OCR.filter(r=>r.ok).forEach(r=>{const m=r.m;if(m.key){ODDS[m.key]=r.o.slice();SC.forEach(s=>{if(s.key==m.key)s.od=r.o.slice()})}else{m.man.od=r.o.slice()}});W('odds',ODDS);W('man',MAN);showFx();if(SC.length)renderSC();$('#ocv').innerHTML=`<p class="v">${OCR.filter(r=>r.ok).length} meccs oddsa beírva.</p>`;OCR=[]}
+$('#ocf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#ocs').textContent='Kép feldolgozása…';try{if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>no(new Error('a felismerő modul nem töltődött be (internet?)'));document.head.appendChild(s)});const r=await Tesseract.recognize(f,'hun');$('#oct').value=r.data.text;$('#ocs').textContent='Kész. Ellenőrizd a szöveget, majd nyomd meg a Felismerés gombot.'}catch(err){$('#ocs').textContent='Hiba: '+err.message}e.target.value=''};
 fillSel();if(MAN.length)renderSC();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
